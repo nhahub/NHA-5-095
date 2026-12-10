@@ -1,0 +1,463 @@
+# ============================================================
+# PipeMind - Unified Production Docker Compose
+# AWS EC2 + External RDS PostgreSQL + Private S3
+#
+# Core:
+#   docker compose --env-file .env up -d --build
+#
+# With monitoring:
+#   docker compose --env-file .env --profile monitoring up -d --build
+#
+# No local PostgreSQL or MinIO in this production stack.
+# ============================================================
+
+name: pipemind
+
+services:
+
+  # ----------------------------------------------------------
+  # PYTHON AI / AUTOML SERVICE
+  # Internal HTTP: 8000
+  # Prometheus metrics: 8001
+  # ----------------------------------------------------------
+  ai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pipemind-ai:production
+    container_name: pipemind-ai-service
+    user: "10001:10001"
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      AI_SERVICE_HOST: ${AI_SERVICE_HOST:-0.0.0.0}
+      AI_SERVICE_PORT: ${AI_SERVICE_PORT:-8000}
+      AI_SERVICE_API_KEY: ${INTERNAL_AI_SERVICE_KEY:?INTERNAL_AI_SERVICE_KEY must be set}
+      INTERNAL_AI_SERVICE_KEY: ${INTERNAL_AI_SERVICE_KEY:?INTERNAL_AI_SERVICE_KEY must be set}
+
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+
+      ASSESSMENT_LLM_PROVIDER: ${ASSESSMENT_LLM_PROVIDER:-openrouter}
+      ASSESSMENT_LLM_MODEL: ${ASSESSMENT_LLM_MODEL:-nvidia/nemotron-3-ultra-550b-a55b:free}
+      PLANNING_LLM_PROVIDER: ${PLANNING_LLM_PROVIDER:-openrouter}
+      PLANNING_LLM_MODEL: ${PLANNING_LLM_MODEL:-nvidia/nemotron-3-ultra-550b-a55b:free}
+      EXECUTION_LLM_PROVIDER: ${EXECUTION_LLM_PROVIDER:-openrouter}
+      EXECUTION_LLM_MODEL: ${EXECUTION_LLM_MODEL:-nvidia/nemotron-3-ultra-550b-a55b:free}
+      CRITIC_LLM_PROVIDER: ${CRITIC_LLM_PROVIDER:-openrouter}
+      CRITIC_LLM_MODEL: ${CRITIC_LLM_MODEL:-nvidia/nemotron-3-ultra-550b-a55b:free}
+      CODING_LLM_PROVIDER: ${CODING_LLM_PROVIDER:-openrouter}
+      CODING_LLM_MODEL: ${CODING_LLM_MODEL:-nvidia/nemotron-3-ultra-550b-a55b:free}
+      OPTIMIZATION_LLM_PROVIDER: ${OPTIMIZATION_LLM_PROVIDER:-openrouter}
+      OPTIMIZATION_LLM_MODEL: ${OPTIMIZATION_LLM_MODEL:-nvidia/nemotron-3-ultra-550b-a55b:free}
+      REPORTING_LLM_PROVIDER: ${REPORTING_LLM_PROVIDER:-openrouter}
+      REPORTING_LLM_MODEL: ${REPORTING_LLM_MODEL:-nvidia/nemotron-3-ultra-550b-a55b:free}
+      PDF_AGENT_MODE: ${PDF_AGENT_MODE:-auto}
+
+      FALLBACK_LLM_PROVIDER: ${FALLBACK_LLM_PROVIDER:-}
+      FALLBACK_LLM_MODEL: ${FALLBACK_LLM_MODEL:-}
+      FALLBACK_LLM_API_KEY: ${FALLBACK_LLM_API_KEY:-}
+      FALLBACK_LLM_BASE_URL: ${FALLBACK_LLM_BASE_URL:-}
+
+      LLM_REQUEST_TIMEOUT: ${LLM_REQUEST_TIMEOUT:-120}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-3}
+      LLM_RETRY_BASE_DELAY: ${LLM_RETRY_BASE_DELAY:-2}
+      LLM_RETRY_MAX_DELAY: ${LLM_RETRY_MAX_DELAY:-60}
+      LLM_MAX_CONCURRENT_REQUESTS: ${LLM_MAX_CONCURRENT_REQUESTS:-2}
+
+      E2B_API_KEY: ${E2B_API_KEY:-}
+      E2B_TEMPLATE_ID: ${E2B_TEMPLATE_ID:-}
+      E2B_TIMEOUT: ${E2B_TIMEOUT:-900}
+      SANDBOX_PREFLIGHT: ${SANDBOX_PREFLIGHT:-1}
+      SANDBOX_MAX_CONCURRENT: ${SANDBOX_MAX_CONCURRENT:-1}
+      SANDBOX_AUTO_CLEANUP: ${SANDBOX_AUTO_CLEANUP:-1}
+
+      MAX_REVISIONS: ${MAX_REVISIONS:-1}
+      OPTIMIZATION_MAX_TRAININGS: ${OPTIMIZATION_MAX_TRAININGS:-3}
+      OPTIMIZATION_OVERFIT_GAP: ${OPTIMIZATION_OVERFIT_GAP:-0.15}
+      OPTIMIZATION_OVERFIT_RELATIVE_GAP: ${OPTIMIZATION_OVERFIT_RELATIVE_GAP:-0.40}
+      CODING_MAX_REPAIRS: ${CODING_MAX_REPAIRS:-2}
+      RANDOM_STATE: ${RANDOM_STATE:-42}
+
+      WORKFLOW_MAX_DURATION_SECONDS: ${WORKFLOW_MAX_DURATION_SECONDS:-3600}
+      WORKFLOW_MAX_CONCURRENT: ${WORKFLOW_MAX_CONCURRENT:-1}
+      WORKFLOW_RECOVERY_ENABLED: ${WORKFLOW_RECOVERY_ENABLED:-1}
+
+      MAX_DATASET_SIZE_MB: ${MAX_DATASET_SIZE_MB:-100}
+      MAX_DATASET_ROWS: ${MAX_DATASET_ROWS:-500000}
+      MAX_DATASET_COLUMNS: ${MAX_DATASET_COLUMNS:-500}
+
+      DATA_DIR: /app/data
+      UPLOADS_DIR: /app/data/uploads
+      PROCESSED_DIR: /app/data/processed
+      OUTPUT_DIR: /app/outputs
+      ARTIFACTS_DIR: /app/outputs/artifacts
+      REPORTS_DIR: /app/outputs/reports
+      TRACKING_DIR: /app/tracking
+      TEMP_DIR: /app/tmp
+      TEMP_FILE_RETENTION_HOURS: ${TEMP_FILE_RETENTION_HOURS:-24}
+      AUTO_CLEANUP_TEMP_FILES: ${AUTO_CLEANUP_TEMP_FILES:-1}
+
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      LOG_DIR: /app/logs
+      LOG_TO_FILE: ${LOG_TO_FILE:-1}
+      LOG_RETENTION_DAYS: ${LOG_RETENTION_DAYS:-14}
+      LOG_REDACT_SECRETS: ${LOG_REDACT_SECRETS:-1}
+
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+
+      PROMETHEUS_METRICS_ENABLED: ${PROMETHEUS_METRICS_ENABLED:-1}
+      PROMETHEUS_METRICS_HOST: ${PROMETHEUS_METRICS_HOST:-0.0.0.0}
+      PROMETHEUS_METRICS_PORT: ${PROMETHEUS_METRICS_PORT:-8001}
+
+      PIPEMIND_RUN_MODE: api
+
+    expose:
+      - "8000"
+      - "8001"
+
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./logs:/app/logs
+      - ./tracking:/app/tracking
+      - ai_tmp:/app/tmp
+
+    healthcheck:
+      test: ["CMD", "python", "-m", "services.healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+    mem_limit: 1536m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+    networks:
+      - pipemind-network
+
+  # ----------------------------------------------------------
+  # ASP.NET CORE API
+  # Internal HTTP: 8080
+  # ----------------------------------------------------------
+  api:
+    build:
+      context: ./backend/src/TheAnalyst.API
+      dockerfile: Dockerfile
+    image: pipemind-api:production
+    container_name: pipemind-api
+    restart: unless-stopped
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${ASPNETCORE_URLS:-http://+:8080}
+
+      AWS__Region: ${AWS_REGION:-eu-north-1}
+      AWS_REGION: ${AWS_REGION:-eu-north-1}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-eu-north-1}
+
+      DATABASE_BACKEND: ${DATABASE_BACKEND:-postgresql}
+      DB_HOST: ${DB_HOST:?DB_HOST must be set}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-pipemind}
+      DB_USER: ${DB_USER:-pipemind_app}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      DB_SSLMODE: ${DB_SSLMODE:-VerifyFull}
+      DB_SSLROOTCERT: ${DB_SSLROOTCERT:-/etc/ssl/rds/global-bundle.pem}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-15}
+      DB_CONNECT_TIMEOUT: ${DB_CONNECT_TIMEOUT:-10}
+      DB_COMMAND_TIMEOUT: ${DB_COMMAND_TIMEOUT:-30}
+      Database__AutoMigrate: ${Database__AutoMigrate:-false}
+
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-s3}
+      Storage__Backend: ${STORAGE_BACKEND:-s3}
+      Storage__Bucket: ${S3_BUCKET_NAME:?S3_BUCKET_NAME must be set}
+      Storage__Region: ${S3_REGION:-eu-north-1}
+      Storage__UploadsPrefix: ${S3_UPLOADS_PREFIX:-uploads/}
+      Storage__ProcessedPrefix: ${S3_PROCESSED_PREFIX:-processed/}
+      Storage__ArtifactsPrefix: ${S3_ARTIFACTS_PREFIX:-artifacts/}
+      Storage__ReportsPrefix: ${S3_REPORTS_PREFIX:-reports/}
+      Storage__TrackingPrefix: ${S3_TRACKING_PREFIX:-tracking/}
+      Storage__PresignedUrlExpirationSeconds: ${S3_PRESIGNED_URL_EXPIRATION:-900}
+      Storage__ServerSideEncryption: ${S3_SERVER_SIDE_ENCRYPTION:-AES256}
+      Storage__ConnectTimeoutSeconds: ${S3_CONNECT_TIMEOUT:-10}
+      Storage__ReadTimeoutSeconds: ${S3_READ_TIMEOUT:-60}
+      Storage__MaxRetries: ${S3_MAX_RETRIES:-3}
+      Storage__MaxUploadBytes: ${MAX_UPLOAD_BYTES:-104857600}
+
+      Jwt__SigningKey: ${Jwt__SigningKey:?Jwt__SigningKey must be set}
+      Jwt__Issuer: ${Jwt__Issuer:-PipeMind}
+      Jwt__Audience: ${Jwt__Audience:-PipeMindClients}
+      Jwt__AccessTokenExpirationMinutes: ${Jwt__AccessTokenExpirationMinutes:-30}
+      Jwt__RefreshTokenExpirationDays: ${Jwt__RefreshTokenExpirationDays:-7}
+
+      Cors__AllowedOrigins__0: ${Cors__AllowedOrigins__0:-https://pipemind.duckdns.org}
+      RateLimiting__Enabled: ${RateLimiting__Enabled:-true}
+      RateLimiting__PermitLimit: ${RateLimiting__PermitLimit:-60}
+      RateLimiting__WindowSeconds: ${RateLimiting__WindowSeconds:-60}
+
+      Jobs__Enabled: ${Jobs__Enabled:-true}
+      Jobs__WorkerCount: ${Jobs__WorkerCount:-1}
+      Jobs__PollIntervalSeconds: ${Jobs__PollIntervalSeconds:-2}
+      Jobs__MaxRetries: ${Jobs__MaxRetries:-2}
+      Jobs__LeaseSeconds: ${Jobs__LeaseSeconds:-120}
+      Jobs__HeartbeatSeconds: ${Jobs__HeartbeatSeconds:-30}
+
+      AiService__BaseUrl: ${AiService__BaseUrl:-http://ai-service:8000}
+      AiService__TimeoutSeconds: ${AiService__TimeoutSeconds:-120}
+      AiService__ApiKey: ${INTERNAL_AI_SERVICE_KEY:?INTERNAL_AI_SERVICE_KEY must be set}
+
+      EnableApiDocs: ${ENABLE_API_DOCS:-false}
+      ReverseProxy__TrustDockerNetwork: "true"
+
+      Logging__LogLevel__Default: ${Logging__LogLevel__Default:-Information}
+      Logging__LogLevel__Microsoft: ${Logging__LogLevel__Microsoft:-Warning}
+      Logging__LogLevel__Microsoft__AspNetCore: Warning
+
+    expose:
+      - "8080"
+
+    volumes:
+      - /etc/ssl/rds/global-bundle.pem:/etc/ssl/rds/global-bundle.pem:ro
+      - api_uploads:/app/uploads
+
+    depends_on:
+      ai-service:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+    mem_limit: 768m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+    networks:
+      - pipemind-network
+
+  # ----------------------------------------------------------
+  # FLUTTER WEB
+  # Internal HTTP: 80
+  # ----------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        API_BASE_URL: ${API_BASE_URL:-https://pipemind.duckdns.org/api}
+    image: pipemind-web:production
+    container_name: pipemind-web
+    restart: unless-stopped
+
+    expose:
+      - "80"
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+    mem_limit: 192m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - pipemind-network
+
+  # ----------------------------------------------------------
+  # NGINX PUBLIC REVERSE PROXY
+  # Public HTTP: 80 / HTTPS: 443
+  # ----------------------------------------------------------
+  nginx:
+    build:
+      context: ./deploy/nginx
+      dockerfile: Dockerfile
+    image: pipemind-nginx:production
+    container_name: pipemind-nginx
+    restart: unless-stopped
+
+    environment:
+      DOMAIN: ${APP_DOMAIN:-pipemind.duckdns.org}
+      PROMETHEUS_AUTH_USER: ${PROMETHEUS_AUTH_USER:-admin}
+      PROMETHEUS_AUTH_PASSWORD: ${PROMETHEUS_AUTH_PASSWORD:-}
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    volumes:
+      - ./deploy/nginx/templates:/etc/nginx/pipemind-templates:ro
+      - ./deploy/nginx/docker-entrypoint-proxy.sh:/docker-entrypoint-proxy.sh:ro
+      - ./deploy/certbot/conf:/etc/letsencrypt
+      - ./deploy/certbot/www:/var/www/certbot
+
+    entrypoint: ["/bin/sh", "/docker-entrypoint-proxy.sh"]
+
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+    mem_limit: 128m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+    networks:
+      - pipemind-network
+
+  # ----------------------------------------------------------
+  # CERTBOT RENEWAL
+  # Initial certificate issuance is a separate one-time command.
+  # ----------------------------------------------------------
+  certbot:
+    image: certbot/certbot:latest
+    container_name: pipemind-certbot
+    restart: unless-stopped
+
+    volumes:
+      - ./deploy/certbot/conf:/etc/letsencrypt
+      - ./deploy/certbot/www:/var/www/certbot
+
+    entrypoint: /bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'
+
+    mem_limit: 128m
+
+    networks:
+      - pipemind-network
+
+  # ----------------------------------------------------------
+  # PROMETHEUS - OPTIONAL MONITORING PROFILE
+  # ----------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: pipemind-prometheus
+    profiles:
+      - monitoring
+    restart: unless-stopped
+
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+      - "--web.external-url=https://${APP_DOMAIN:-pipemind.duckdns.org}/prometheus/"
+      - "--web.route-prefix=/prometheus"
+      - "--web.enable-lifecycle"
+
+    expose:
+      - "9090"
+
+    volumes:
+      - ./monitoring/prometheus/prometheus.prod.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/prometheus/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+    mem_limit: 384m
+
+    networks:
+      - pipemind-network
+
+  # ----------------------------------------------------------
+  # GRAFANA - OPTIONAL MONITORING PROFILE
+  # ----------------------------------------------------------
+  grafana:
+    image: grafana/grafana:11.2.2
+    container_name: pipemind-grafana
+    profiles:
+      - monitoring
+    restart: unless-stopped
+
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?GF_SECURITY_ADMIN_PASSWORD must be set}
+      GF_USERS_ALLOW_SIGN_UP: ${GF_USERS_ALLOW_SIGN_UP:-false}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SERVER_DOMAIN: ${APP_DOMAIN:-pipemind.duckdns.org}
+      GF_SERVER_ROOT_URL: https://${APP_DOMAIN:-pipemind.duckdns.org}/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+
+    expose:
+      - "3000"
+
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+    depends_on:
+      prometheus:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+    mem_limit: 256m
+
+    networks:
+      - pipemind-network
+
+# ------------------------------------------------------------
+# PERSISTENT VOLUMES
+# ------------------------------------------------------------
+volumes:
+  api_uploads:
+  ai_tmp:
+  prometheus_data:
+  grafana_data:
+
+  certbot_conf:
+  certbot_www:
+
+
+# ------------------------------------------------------------
+# INTERNAL NETWORK
+# ------------------------------------------------------------
+networks:
+  pipemind-network:
+    driver: bridge

@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "e2b: tests requiring a live E2B_API_KEY and network access",
+    "llm: tests requiring live LLM provider credentials and network access",
+    "docker: tests interacting with a live Docker daemon",
+]

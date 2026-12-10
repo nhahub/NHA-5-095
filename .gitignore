@@ -1,0 +1,99 @@
+# ==============================================================================
+# PipeMind .gitignore
+# ==============================================================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing and code quality
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Generated outputs
+outputs/*
+!outputs/.gitkeep
+
+# Uploaded datasets
+data/uploads/*
+!data/uploads/.gitkeep
+
+# Processed datasets
+data/processed/*
+!data/processed/.gitkeep
+
+# Logs
+logs/*
+!logs/.gitkeep
+*.log
+
+# Experiment tracking
+tracking/*
+!tracking/.gitkeep
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE and editor settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# AWS backups, certificates, keys, and local overrides
+backups/
+tmp/
+*.dump
+*.pem
+*.key
+appsettings.Development.json
+appsettings.*.local.json
+
+
+# .NET build artifacts
+**/bin/
+**/obj/
+
+# Backup files
+*.backup
+*.backup.*
+*.bak
+*.old
+*.before-*
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# Visual Studio
+.vs/
