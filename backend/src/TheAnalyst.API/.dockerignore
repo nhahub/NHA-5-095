@@ -1,0 +1,14 @@
+bin/
+obj/
+appsettings.*.local.json
+appsettings.Development.json
+appsettings.Development.Example.json
+appsettings.Example.json
+.env
+.env.*
+*.pem
+*.key
+.vs/
+*.user
+Dockerfile
+.dockerignore

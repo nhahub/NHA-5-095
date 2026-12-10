@@ -1,0 +1,81 @@
+name: PipeMind CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  python-ai:
+    name: Python AI Engine & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+      - name: Run offline pytest suite
+        env:
+          APP_ENV: test
+          INTERNAL_AI_SERVICE_KEY: ci-test-internal-key
+        run: pytest -m "not e2b and not llm and not docker" -v
+
+  dotnet-backend:
+    name: ASP.NET Core 10 Backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore solution
+        run: dotnet restore backend/src/TheAnalyst.slnx
+      - name: Build solution
+        run: dotnet build backend/src/TheAnalyst.slnx --no-restore -c Release
+      - name: Run unit and contract tests
+        run: dotnet test backend/src/TheAnalyst.slnx --no-build -c Release
+
+  flutter-web:
+    name: Flutter Web Analyze & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.9"
+          channel: stable
+          cache: true
+      - name: Get dependencies
+        working-directory: apps/web/Frontend
+        run: flutter pub get
+      - name: Analyze Flutter code
+        working-directory: apps/web/Frontend
+        run: flutter analyze
+      - name: Run Flutter widget & unit tests
+        working-directory: apps/web/Frontend
+        run: flutter test
+
+  docker-compose-validate:
+    name: Validate Docker Compose Stacks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate dev compose
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml --env-file .env config --quiet
+      - name: Validate AWS production compose
+        env:
+          DB_HOST: pipemind-postgres.example.eu-north-1.rds.amazonaws.com
+          DB_PASSWORD: ci-placeholder-password
+          S3_BUCKET_NAME: pipemind-ci-placeholder-bucket
+          Jwt__SigningKey: ci-only-minimum-32-character-signing-key-placeholder
+          INTERNAL_AI_SERVICE_KEY: ci-placeholder-internal-key
+        run: |
+          docker compose -f docker-compose.prod.yml --profile monitoring config --quiet

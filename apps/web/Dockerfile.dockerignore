@@ -1,0 +1,13 @@
+**
+!apps/
+!apps/web/
+!apps/web/nginx.conf
+!apps/web/Frontend/
+!apps/web/Frontend/pubspec.yaml
+!apps/web/Frontend/pubspec.lock
+!apps/web/Frontend/lib/
+!apps/web/Frontend/lib/**
+!apps/web/Frontend/assets/
+!apps/web/Frontend/assets/**
+!apps/web/Frontend/web/
+!apps/web/Frontend/web/**

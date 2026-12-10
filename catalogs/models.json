@@ -1,0 +1,109 @@
+{
+  "classification": {
+    "LogisticRegression": {
+      "model_name": "logistic_regression",
+      "default_hyperparameters": {
+        "max_iter": 1000
+      },
+      "supports_missing_values": false
+    },
+    "DecisionTreeClassifier": {
+      "model_name": "decision_tree_classifier",
+      "default_hyperparameters": {},
+      "supports_missing_values": false
+    },
+    "RandomForestClassifier": {
+      "model_name": "random_forest_classifier",
+      "default_hyperparameters": {
+        "n_estimators": 100
+      },
+      "supports_missing_values": false
+    },
+    "HistGradientBoostingClassifier": {
+      "model_name": "hist_gradient_boosting_classifier",
+      "default_hyperparameters": {},
+      "supports_missing_values": true
+    },
+    "KNeighborsClassifier": {
+      "model_name": "knn_classifier",
+      "default_hyperparameters": {
+        "n_neighbors": 5
+      },
+      "supports_missing_values": false
+    }
+  },
+  "regression": {
+    "LinearRegression": {
+      "model_name": "linear_regression",
+      "default_hyperparameters": {},
+      "supports_missing_values": false
+    },
+    "Ridge": {
+      "model_name": "ridge",
+      "default_hyperparameters": {
+        "alpha": 1.0
+      },
+      "supports_missing_values": false
+    },
+    "DecisionTreeRegressor": {
+      "model_name": "decision_tree_regressor",
+      "default_hyperparameters": {},
+      "supports_missing_values": false
+    },
+    "RandomForestRegressor": {
+      "model_name": "random_forest_regressor",
+      "default_hyperparameters": {
+        "n_estimators": 100
+      },
+      "supports_missing_values": false
+    },
+    "HistGradientBoostingRegressor": {
+      "model_name": "hist_gradient_boosting_regressor",
+      "default_hyperparameters": {},
+      "supports_missing_values": true
+    }
+  },
+  "clustering": {
+    "KMeans": {
+      "model_name": "kmeans",
+      "default_hyperparameters": {
+        "n_clusters": 3
+      },
+      "supports_missing_values": false
+    },
+    "MiniBatchKMeans": {
+      "model_name": "minibatch_kmeans",
+      "default_hyperparameters": {
+        "n_clusters": 3
+      },
+      "supports_missing_values": false
+    },
+    "DBSCAN": {
+      "model_name": "dbscan",
+      "default_hyperparameters": {
+        "eps": 0.5,
+        "min_samples": 5
+      },
+      "supports_missing_values": false
+    },
+    "AgglomerativeClustering": {
+      "model_name": "agglomerative_clustering",
+      "default_hyperparameters": {
+        "n_clusters": 2
+      },
+      "supports_missing_values": false
+    },
+    "GaussianMixture": {
+      "model_name": "gaussian_mixture",
+      "default_hyperparameters": {
+        "n_components": 3
+      },
+      "supports_missing_values": false
+    }
+  },
+  "_execution_support": {
+    "classification": true,
+    "regression": true,
+    "clustering": false
+  }
+}

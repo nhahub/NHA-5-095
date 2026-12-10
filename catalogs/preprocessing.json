@@ -1,0 +1,119 @@
+{
+  "imputation": {
+    "numerical": {
+      "strategies": [
+        "mean",
+        "median",
+        "constant"
+      ],
+      "default": "median"
+    },
+    "categorical": {
+      "strategies": [
+        "most_frequent",
+        "constant"
+      ],
+      "default": "most_frequent"
+    },
+    "constraints": [
+      "Imputation is required when selected features contain missing values, unless the selected model explicitly supports them.",
+      "The selected strategy must match the column semantic type.",
+      "Constant imputation must provide a fill_value."
+    ]
+  },
+  "encoding": {
+    "strategies": {
+      "one_hot": {
+        "allowed_parameters": {
+          "handle_unknown": [
+            "ignore",
+            "error"
+          ]
+        },
+        "default_parameters": {
+          "handle_unknown": "ignore"
+        }
+      },
+      "ordinal": {
+        "allowed_parameters": {
+          "handle_unknown": [
+            "use_encoded_value",
+            "error"
+          ],
+          "unknown_value": [
+            -1
+          ],
+          "categories": []
+        },
+        "default_parameters": {
+          "handle_unknown": "use_encoded_value",
+          "unknown_value": -1
+        }
+      }
+    },
+    "constraints": [
+      "Encoding applies to categorical features only.",
+      "One-hot encoding is the default for nominal categorical features.",
+      "Ordinal encoding is appropriate when categories have a meaningful order.",
+      "The LLM must not invent category ordering."
+    ]
+  },
+  "scaling": {
+    "strategies": {
+      "standard": {},
+      "minmax": {
+        "allowed_parameters": {
+          "feature_range": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              1
+            ]
+          ]
+        }
+      },
+      "robust": {}
+    },
+    "recommended_for": [
+      "LogisticRegression",
+      "KNeighborsClassifier",
+      "LinearRegression",
+      "Ridge",
+      "KMeans",
+      "MiniBatchKMeans",
+      "DBSCAN",
+      "AgglomerativeClustering",
+      "GaussianMixture"
+    ],
+    "not_required_for": [
+      "DecisionTreeClassifier",
+      "RandomForestClassifier",
+      "HistGradientBoostingClassifier",
+      "DecisionTreeRegressor",
+      "RandomForestRegressor",
+      "HistGradientBoostingRegressor"
+    ],
+    "constraints": [
+      "Scaling applies to numerical features.",
+      "Scaling is recommended, not mandatory, for models in recommended_for.",
+      "Scaling is generally unnecessary for tree-based models.",
+      "Do not scale one-hot encoded columns by default."
+    ]
+  },
+  "ordering": [
+    "imputation",
+    "encoding",
+    "scaling"
+  ],
+  "general_constraints": [
+    "Preprocessing is configured independently for each model.",
+    "Preprocessing operations are selected at the individual-column level.",
+    "Only operations supported by this catalog are allowed.",
+    "Python validates the selected operations and their ordering.",
+    "The catalog defines allowed choices; it does not automatically apply operations.",
+    "The Pipeline Builder constructs the actual preprocessing pipeline."
+  ]
+}

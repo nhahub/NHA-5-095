@@ -1,0 +1,17 @@
+.venv/
+.git/
+.gitignore
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+monitoring/.env
+outputs/
+logs/
+tracking/*.jsonl
+data/uploads/*
+data/processed/*
+*.sqlite
+*.sqlite3
+docs/
+tests/

@@ -1,0 +1,53 @@
+{
+  "classification": {
+    "primary_candidates": [
+      "f1",
+      "balanced_accuracy",
+      "roc_auc",
+      "average_precision"
+    ],
+    "directions": {
+      "accuracy": "maximize",
+      "precision": "maximize",
+      "recall": "maximize",
+      "f1": "maximize",
+      "balanced_accuracy": "maximize",
+      "roc_auc": "maximize",
+      "log_loss": "minimize",
+      "average_precision": "maximize"
+    },
+    "averaging": {
+      "binary_classification": "binary positive-class metrics",
+      "multiclass_classification": "macro",
+      "positive_label": 1,
+      "zero_division": 0
+    }
+  },
+  "regression": {
+    "primary_candidates": [
+      "rmse",
+      "mae",
+      "r2"
+    ],
+    "directions": {
+      "mae": "minimize",
+      "mse": "minimize",
+      "rmse": "minimize",
+      "r2": "maximize"
+    },
+    "parameter_options": {}
+  },
+  "clustering": {
+    "primary_candidates": [
+      "silhouette",
+      "davies_bouldin",
+      "calinski_harabasz"
+    ],
+    "directions": {
+      "silhouette": "maximize",
+      "davies_bouldin": "minimize",
+      "calinski_harabasz": "maximize"
+    },
+    "parameter_options": {}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "classification": [
+    "stratified"
+  ],
+  "regression": [
+    "random"
+  ],
+  "clustering": [
+    "full_dataset"
+  ],
+  "default_test_size": 0.2
+}

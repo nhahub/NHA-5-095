@@ -1,0 +1,33 @@
+# Core runtime & schema
+pydantic>=2.7,<3
+python-dotenv>=1.0,<2
+
+# Pinned ML stack (must match sandbox/requirements.sandbox.txt for model.pkl compatibility)
+pandas==2.3.3
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.1
+joblib==1.6.0
+
+# Agent orchestration & OpenAI-compatible LLM integration
+langchain>=1.5,<2
+langchain-openai>=1.8,<2
+langgraph>=1.3,<2
+langgraph-checkpoint-sqlite>=3.1,<4
+
+# Execution sandbox (E2B)
+e2b-code-interpreter>=2.11,<3
+
+# Reporting & PDF generation
+reportlab>=4.2,<5
+pypdf>=5,<7
+
+# HTTP AI & AutoML Service
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1
+python-multipart>=0.0.12,<1
+openpyxl>=3.1,<4
+
+# Optional observability & monitoring
+langfuse>=5.0,<6
+prometheus-client>=0.20,<1
